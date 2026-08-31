@@ -1,0 +1,12 @@
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: youth
+      POSTGRES_PASSWORD: youth_password
+      POSTGRES_DB: youth_wing
+    ports: ["5432:5432"]
+    volumes: [youth_pgdata:/var/lib/postgresql/data]
+volumes:
+  youth_pgdata:

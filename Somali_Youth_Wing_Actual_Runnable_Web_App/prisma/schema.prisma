@@ -1,0 +1,177 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" }
+
+enum PortalType { GOVERNANCE REGION ZONE CITY WOREDA REGISTRATION }
+enum UserStatus { ACTIVE SUSPENDED }
+
+model User {
+  id String @id @default(uuid())
+  username String @unique
+  email String? @unique
+  passwordHash String
+  status UserStatus @default(ACTIVE)
+  createdAt DateTime @default(now())
+  roles UserRole[]
+  members Member[] @relation("MemberCreator")
+  auditLogs AuditLog[]
+}
+model Role {
+  id String @id @default(uuid())
+  code String @unique
+  name String
+  permissions RolePermission[]
+  userRoles UserRole[]
+}
+model Permission {
+  id String @id @default(uuid())
+  code String @unique
+  name String
+  roles RolePermission[]
+}
+model RolePermission {
+  roleId String
+  permissionId String
+  role Role @relation(fields:[roleId],references:[id],onDelete:Cascade)
+  permission Permission @relation(fields:[permissionId],references:[id],onDelete:Cascade)
+  @@id([roleId,permissionId])
+}
+model Portal {
+  id String @id @default(uuid())
+  type PortalType
+  name String
+  active Boolean @default(true)
+  userRoles UserRole[]
+}
+model Region {
+  id String @id @default(uuid())
+  name String @unique
+  zones Zone[]
+  cities City[]
+  woredas Woreda[]
+  userRoles UserRole[]
+  members Member[]
+}
+model Zone {
+  id String @id @default(uuid())
+  name String
+  regionId String
+  region Region @relation(fields:[regionId],references:[id])
+  cities City[]
+  woredas Woreda[]
+  userRoles UserRole[]
+  members Member[]
+  @@unique([regionId,name])
+}
+model City {
+  id String @id @default(uuid())
+  name String
+  zoneId String
+  regionId String
+  zone Zone @relation(fields:[zoneId],references:[id])
+  region Region @relation(fields:[regionId],references:[id])
+  subCities SubCity[]
+  userRoles UserRole[]
+  members Member[]
+  @@unique([zoneId,name])
+}
+model Woreda {
+  id String @id @default(uuid())
+  name String
+  zoneId String
+  regionId String
+  zone Zone @relation(fields:[zoneId],references:[id])
+  region Region @relation(fields:[regionId],references:[id])
+  qabales Qabale[]
+  userRoles UserRole[]
+  members Member[]
+  @@unique([zoneId,name])
+}
+model SubCity {
+  id String @id @default(uuid())
+  name String
+  cityId String
+  city City @relation(fields:[cityId],references:[id])
+  qabales Qabale[]
+  members Member[]
+  @@unique([cityId,name])
+}
+model Qabale {
+  id String @id @default(uuid())
+  name String
+  woredaId String?
+  subCityId String?
+  woreda Woreda? @relation(fields:[woredaId],references:[id])
+  subCity SubCity? @relation(fields:[subCityId],references:[id])
+  members Member[]
+  @@index([woredaId])
+  @@index([subCityId])
+}
+model UserRole {
+  userId String
+  roleId String
+  portalId String
+  regionId String?
+  zoneId String?
+  cityId String?
+  woredaId String?
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  role Role @relation(fields:[roleId],references:[id],onDelete:Cascade)
+  portal Portal @relation(fields:[portalId],references:[id])
+  region Region? @relation(fields:[regionId],references:[id])
+  zone Zone? @relation(fields:[zoneId],references:[id])
+  city City? @relation(fields:[cityId],references:[id])
+  woreda Woreda? @relation(fields:[woredaId],references:[id])
+  @@id([userId,roleId,portalId])
+}
+model Member {
+  id String @id @default(uuid())
+  registrationId String @unique
+  membershipRef String @unique
+  fullName String
+  phone String?
+  title String
+  membershipStatus String @default("ACTIVE")
+  registrationDate DateTime @default(now())
+  regionId String
+  zoneId String?
+  cityId String?
+  woredaId String?
+  subCityId String?
+  qabaleId String?
+  createdById String
+  archivedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  region Region @relation(fields:[regionId],references:[id])
+  zone Zone? @relation(fields:[zoneId],references:[id])
+  city City? @relation(fields:[cityId],references:[id])
+  woreda Woreda? @relation(fields:[woredaId],references:[id])
+  subCity SubCity? @relation(fields:[subCityId],references:[id])
+  qabale Qabale? @relation(fields:[qabaleId],references:[id])
+  createdBy User @relation("MemberCreator",fields:[createdById],references:[id])
+  @@index([regionId,zoneId,cityId,woredaId])
+}
+model FileRecord {
+  id String @id @default(uuid())
+  code Int @unique
+  title String
+  referenceNo String
+  description String?
+  status String @default("DRAFT")
+  createdById String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([code])
+}
+model AuditLog {
+  id String @id @default(uuid())
+  userId String?
+  action String
+  entityType String
+  entityId String?
+  details Json?
+  createdAt DateTime @default(now())
+  user User? @relation(fields:[userId],references:[id])
+  @@index([createdAt])
+  @@index([userId])
+}

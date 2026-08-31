@@ -1,0 +1,1 @@
+import {NextResponse} from "next/server"; import {db} from "../../../../lib/db"; export async function GET(req:Request){const id=new URL(req.url).searchParams.get("zoneId");return NextResponse.json(await db.woreda.findMany({where:id?{zoneId:id}:undefined,orderBy:{name:"asc"}}))}

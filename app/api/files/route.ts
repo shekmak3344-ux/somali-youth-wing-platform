@@ -1,0 +1,1 @@
+import {NextResponse} from "next/server"; import {requireSession} from "../../../lib/auth"; import {db} from "../../../lib/db"; export async function GET(){await requireSession();return NextResponse.json(await db.fileRecord.findMany({orderBy:{code:"asc"}}))}
