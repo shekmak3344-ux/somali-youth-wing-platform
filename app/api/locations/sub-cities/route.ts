@@ -1,0 +1,1 @@
+import {NextResponse} from "next/server"; import {db} from "../../../../lib/db"; export async function GET(req:Request){const id=new URL(req.url).searchParams.get("cityId");return NextResponse.json(await db.subCity.findMany({where:id?{cityId:id}:undefined,orderBy:{name:"asc"}}))}

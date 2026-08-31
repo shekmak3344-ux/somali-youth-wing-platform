@@ -1,0 +1,6 @@
+FINAL HANDOFF TARGET
+Website: somaliyouthwing.org
+Temporary hosting: Site1 on SmarterASP/Site4Now
+Trial: 60 days per provider
+Stack: Next.js + Node.js + PostgreSQL + Prisma
+Mobile app: separate Expo/React Native phase, sharing the same backend/database

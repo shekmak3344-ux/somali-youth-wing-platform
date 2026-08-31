@@ -1,0 +1,1 @@
+import AppShell from "../../components/AppShell"; export default async function Settings(){return <AppShell><h1>Settings</h1><div className="card"><h3>Platform Configuration</h3><p>Role, portal and location controls are managed by authorized administrators.</p></div></AppShell>}

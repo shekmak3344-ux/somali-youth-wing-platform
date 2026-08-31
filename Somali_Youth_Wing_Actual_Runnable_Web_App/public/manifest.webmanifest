@@ -1,0 +1,12 @@
+{
+  "name": "Somali Prosperity Party Youth Wing",
+  "short_name": "Youth Wing",
+  "description": "Somali Prosperity Party Youth Wing digital platform",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0b4da2",
+  "icons": [
+    {"src":"/logo.jpg","sizes":"512x512","type":"image/jpeg"}
+  ]
+}

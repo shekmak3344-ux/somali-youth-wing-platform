@@ -1,0 +1,1 @@
+import "./globals.css"; import { SpeedInsights } from '@vercel/speed-insights/next'; export const metadata={title:"Somali Prosperity Party Youth Wing",description:"Youth Wing Governance Platform"}; export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="so"><body>{children}<SpeedInsights /></body></html>}
